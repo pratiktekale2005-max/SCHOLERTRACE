@@ -16,7 +16,7 @@
 | `0:50–1:10` | 20s | 3. Dataset Import | **Data Import** | Show `synthetic_scholarships.json` import summary / ready state |
 | `1:10–2:00` | 50s | 4. Forwarding Tree Demo | **Forwarding Tree** | `DEMO-SCH-01` (`S1-M4`, `S1-M6`), `DEMO-SCH-03` (`fee = 0`), `DEMO-SCH-04` (missing parent & cycle) |
 | `2:00–2:40` | 40s | 5. Incorrect vs UNKNOWN | **Dispute Analysis** | `DEMO-SCH-02` (`S2-M1`, `S2-M3`, `S2-M6`) |
-| `2:40–3:10` | 30s | 6. Originating Edit Attribution | **Dispute Analysis** | `DEMO-SCH-01` & `DEMO-SCH-05` (`S5-DUP`, `S5-D1`, `S5-X1`) |
+| `2:40–3:10` | 30s | 6. Originating Edit Attribution | **Dispute Analysis** | `DEMO-SCH-05` (`S5-E1-FEE`, `S5-E3-DL`, `S5-DUP`, `S5-D1`, `S5-X1`) |
 | `3:10–3:40` | 30s | 7. Correction Notes Generation | **Correction Notes** | 9 corrections vs 2 unknown clarifications; Export CSV/JSON |
 | `3:40–4:20` | 40s | 8. Office Update & Withdrawal | **Office & Audit** → **Correction Notes** | `DEMO-SCH-05` fee `1500 → 2000` |
 | `4:20–4:45` | 25s | 9. Audit History | **Office & Audit** | Timeline & SQLite persistence |
@@ -31,7 +31,7 @@
 - **Scholarship / ID:** All scholarships
 - **Judge observes:** Clean royal-blue/white **SCHOLARTRACE** dashboard, **Offline Local DB Ready** indicator in bottom-left sidebar.
 - **Say:**
-  > "Good morning judges. We built **SCHOLARTRACE** — *Trace the Change. Verify the Truth. Correct Only What Matters.* When scholarship announcements get forwarded across student groups, people edit the fee or deadline, leave other fields blank, or accidentally delete details. Meanwhile, the scholarship office can update the official record later. Sending a warning for every single message spams students — and calling a *deleted* field 'wrong' misleads them. SCHOLARTRACE is a 100% offline, deterministic system that traces every discrepancy to the exact originating edit, isolates broken and circular chains, keeps UNKNOWN separate from INCORRECT, and withdraws outdated notes when the office updates its record."
+  > "Good morning judges. We built **SCHOLARTRACE** — *Trace the Change. Verify the Truth. Correct Only What Matters.* When scholarship announcements get forwarded across student groups, people edit the fee or deadline, leave other fields blank, or accidentally delete details. Meanwhile, the scholarship office can update the official record later. Sending a warning for every single message spams students — and calling a *deleted* field 'wrong' misleads them. SCHOLARTRACE is an offline-first, local-only, deterministic system — zero external CDNs or cloud APIs — that traces every discrepancy to the exact originating edit, isolates broken and circular chains, keeps UNKNOWN separate from INCORRECT, and withdraws outdated notes when the office updates its record."
 - **Why it matters:** Sets the trust problem, offline guarantee, and core difference from naive row-by-row comparison.
 
 ---
@@ -39,7 +39,7 @@
 ### Step 2 — Synthetic Dataset Explanation (`0:30–0:50`)
 - **Screen:** `Dashboard`
 - **Scholarship / ID:** Scholarship Overview Table (`DEMO-SCH-01` to `DEMO-SCH-05`)
-- **Judge observes:** `5` scholarships, `40` accepted messages (from `42` raw JSON rows), `Incorrect Fields = 17` and `Unknown Fields (Separate) = 6`, `Invalid / Review Chains = 8`, `Active Correction Notes = 9`, `Unknown Clarifications = 2`, `Withdrawn Notes = 0`.
+- **Judge observes:** UI shows `5` scholarships, `40` accepted messages (note: source JSON has `42` raw rows — `2` conflicting `S5-DUP` rows quarantined), `Incorrect Fields = 17` and `Unknown Fields (Separate) = 6`, `Invalid / Review Chains = 8`, `Active Correction Notes = 9`, `Unknown Clarifications = 2`, `Withdrawn Notes = 0`.
 - **Say:**
   > "First, a clear disclosure: since no organizer dataset was provided, we created a clearly labelled **synthetic demonstration dataset** with **5 fictional scholarships** and **42 raw message rows** — 40 accepted cleanly and 1 conflicting duplicate ID quarantined. It covers every edge case: normal inheritance, restorations, explicit deletions, a valid zero-fee scholarship, a missing parent, a circular chain, a cross-scholarship link, and a live office update."
 - **Why it matters:** Establishes honesty/compliance upfront and frames the numbers on screen.
@@ -61,9 +61,9 @@
 ### Step 4 — Forwarding Tree Demonstration (`1:10–2:00`)
 - **Screen:** `Forwarding Tree`
 - **Scholarships & Exact IDs:**
-  1. **`DEMO-SCH-01`** → click **Fit View** → click **`S1-M4`**, then **`S1-M6`**
-  2. **`DEMO-SCH-03`** → click **Fit View** → click **`S3-M0`**, then **`S3-M4`**
-  3. **`DEMO-SCH-04`** → click **Fit View** → point to valid branch (`S4-M0..M2`) and isolated purple nodes (`S4-O1/O2`, `S4-C1..C4`)
+  1. **`DEMO-SCH-01`** → click the **fit-view icon** (bottom-left React Flow controls) → click **`S1-M4`**, then **`S1-M6`**
+  2. **`DEMO-SCH-03`** → click the **fit-view icon** → click **`S3-M0`**, then **`S3-M4`**
+  3. **`DEMO-SCH-04`** → click the **fit-view icon** → point to valid branch (`S4-M0..M2`) and isolated purple nodes (`S4-O1/O2`, `S4-C1..C4`)
 - **Judge observes:** Interactive React Flow tree, colored borders (green = Correct, red = Incorrect, amber = Unknown, purple = Review), Node Inspector on the right, and **Isolated Review Cases** panel.
 - **Say:**
   > "Let's inspect the **Forwarding Tree** built with React Flow.
@@ -134,10 +134,21 @@
 ---
 
 ### Step 10 — Conclusion & Impact (`4:45–5:00`)
-- **Screen:** `Dashboard` (quick glance showing `Withdrawn Notes = 1`)
+- **Screen:** `Dashboard` (quick glance showing `Withdrawn Notes = 1`, `Incorrect Fields = 18`, `Active Correction Notes = 9`)
 - **Say:**
-  > "To wrap up: **SCHOLARTRACE** is 100% offline-first, deterministic, explainable, and verified by **16 passing Pytest tests** and **`MISMATCH_COUNT=0`** on our synthetic benchmark. *Trace the Change. Verify the Truth. Correct Only What Matters.* Thank you — we're ready for your questions!"
+  > "To wrap up: **SCHOLARTRACE** is offline-first, local-only, deterministic, explainable, and verified by **16 passing Pytest tests** and **`MISMATCH_COUNT=0`** on our synthetic benchmark. *Trace the Change. Verify the Truth. Correct Only What Matters.* Thank you — we're ready for your questions!"
 - **Why it matters:** Ends crisply on verified metrics and tagline.
+
+---
+
+## Safe Disposable-Copy Launch Tip (Protects `data/scholartrace.db`)
+To rehearse or run Step 8 (`DEMO-SCH-05` office update) without touching your original database:
+```powershell
+Copy-Item "D:\My Data\Desktop\SCHOLERTRACE\data\scholartrace.db" "D:\My Data\Desktop\SCHOLERTRACE\data\demo_disposable.db"
+$env:SCHOLARTRACE_DB_PATH="D:\My Data\Desktop\SCHOLERTRACE\data\demo_disposable.db"
+cd "D:\My Data\Desktop\SCHOLERTRACE\backend"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
 ---
 

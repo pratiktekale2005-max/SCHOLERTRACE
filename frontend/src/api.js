@@ -73,3 +73,39 @@ export async function fetchAudit(scholarshipId) {
 export function getExportUrl(scholarshipId, format = 'json') {
   return `${baseURL}/api/export/${encodeURIComponent(scholarshipId)}?format=${format}`;
 }
+
+export async function fetchMessages({ scholarshipId = null, structuralStatus = null } = {}) {
+  const params = {};
+  if (scholarshipId) params.scholarship_id = scholarshipId;
+  if (structuralStatus) params.structural_status = structuralStatus;
+  const res = await api.get('/api/messages', { params });
+  return res.data;
+}
+
+export async function fetchOverviewDetails() {
+  const res = await api.get('/api/overview/details');
+  return res.data;
+}
+
+export async function fetchDisputeExplanation(scholarshipId, groupKey) {
+  const res = await api.get(`/api/disputes/${encodeURIComponent(scholarshipId)}/explain`, {
+    params: { group_key: groupKey },
+  });
+  return res.data;
+}
+
+export async function previewOfficeUpdate(payload) {
+  const res = await api.post('/api/office-update/preview', payload);
+  return res.data;
+}
+
+export async function fetchEvidenceReportJson(scholarshipId) {
+  const res = await api.get(`/api/evidence-report/${encodeURIComponent(scholarshipId)}`, {
+    params: { format: 'json' },
+  });
+  return res.data;
+}
+
+export function getEvidenceReportUrl(scholarshipId, format = 'json') {
+  return `${baseURL}/api/evidence-report/${encodeURIComponent(scholarshipId)}?format=${format}`;
+}

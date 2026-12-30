@@ -889,6 +889,7 @@ def get_scholarships_summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "incorrect_fields": 0,
         "unknown_fields": 0,
         "invalid_chains": 0,
+        "review_cases": 0,
         "active_correction_notes": 0,
         "active_unknown_clarifications": 0,
         "withdrawn_notes": 0,
@@ -937,6 +938,10 @@ def get_scholarships_summary(conn: sqlite3.Connection) -> dict[str, Any]:
             "SELECT COUNT(*) FROM correction_notes WHERE scholarship_id = ? AND status = 'WITHDRAWN'",
             (sch_id,),
         ).fetchone()[0]
+        rc_cnt = conn.execute(
+            "SELECT COUNT(*) FROM review_cases WHERE scholarship_id = ?",
+            (sch_id,),
+        ).fetchone()[0]
 
         items.append(
             {
@@ -948,6 +953,7 @@ def get_scholarships_summary(conn: sqlite3.Connection) -> dict[str, Any]:
                 "message_count": msg_cnt,
                 "valid_count": valid_cnt,
                 "review_count": review_cnt,
+                "review_case_count": rc_cnt,
                 "incorrect_fields": inc_cnt,
                 "unknown_fields": unk_cnt,
                 "active_correction_notes": act_corr,
@@ -959,6 +965,7 @@ def get_scholarships_summary(conn: sqlite3.Connection) -> dict[str, Any]:
         totals["incorrect_fields"] += inc_cnt
         totals["unknown_fields"] += unk_cnt
         totals["invalid_chains"] += review_cnt
+        totals["review_cases"] += rc_cnt
         totals["active_correction_notes"] += act_corr
         totals["active_unknown_clarifications"] += act_unk
         totals["withdrawn_notes"] += wd_cnt
@@ -1303,4 +1310,538 @@ def get_audit(conn: sqlite3.Connection, scholarship_id: str) -> dict[str, Any]:
             }
             for r in log_rows
         ],
+    }
+
+
+def get_messages_list(
+    conn: sqlite3.Connection,
+    scholarship_id: Optional[str] = None,
+    structural_status: Optional[str] = None,
+) -> dict[str, Any]:
+    clauses: list[str] = []
+    params: list[Any] = []
+    if scholarship_id:
+        clauses.append("m.scholarship_id = ?")
+        params.append(scholarship_id)
+    if structural_status:
+        clauses.append("m.structural_status = ?")
+        params.append(structural_status)
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+
+    rows = conn.execute(
+        f"""
+        SELECT m.message_id, m.scholarship_id, m.parent_message_id, m.is_root,
+               m.raw_payload_json, m.structural_status, m.structural_reason, m.imported_at
+        FROM messages m
+        {where_sql}
+        ORDER BY m.scholarship_id ASC, m.message_id ASC
+        """,
+        tuple(params),
+    ).fetchall()
+
+    edit_rows = conn.execute(
+        """
+        SELECT edit_id, message_id, field_name, operation, new_value, edit_sequence
+        FROM field_edits
+        ORDER BY message_id ASC, field_name ASC, edit_sequence ASC
+        """
+    ).fetchall()
+    edits_by_msg: dict[str, list[dict[str, Any]]] = {}
+    for er in edit_rows:
+        edits_by_msg.setdefault(er["message_id"], []).append(
+            {
+                "edit_id": er["edit_id"],
+                "field_name": er["field_name"],
+                "operation": er["operation"],
+                "new_value": er["new_value"],
+            }
+        )
+
+    messages_out: list[dict[str, Any]] = []
+    for r in rows:
+        raw = json.loads(r["raw_payload_json"]) if r["raw_payload_json"] else {}
+        sender = raw.get("sender") or raw.get("from") or raw.get("author") or None
+        timestamp = raw.get("timestamp") or raw.get("sent_at") or r["imported_at"]
+        messages_out.append(
+            {
+                "message_id": r["message_id"],
+                "scholarship_id": r["scholarship_id"],
+                "parent_message_id": r["parent_message_id"],
+                "is_root": bool(r["is_root"]),
+                "sender": sender,
+                "timestamp": timestamp,
+                "imported_at": r["imported_at"],
+                "structural_status": r["structural_status"],
+                "structural_reason": r["structural_reason"],
+                "changed_fields": edits_by_msg.get(r["message_id"], []),
+            }
+        )
+
+    return {"total": len(messages_out), "messages": messages_out}
+
+
+def get_overview_details(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Aggregate real DB records behind every Dashboard KPI card (reuses existing helpers)."""
+    offices = _load_active_offices(conn)
+    incorrect_disputes: list[dict[str, Any]] = []
+    unknown_items: list[dict[str, Any]] = []
+    review_cases: list[dict[str, Any]] = []
+    active_notes: list[dict[str, Any]] = []
+    withdrawn_notes: list[dict[str, Any]] = []
+
+    for sch_id in sorted(offices.keys()):
+        d = get_disputes(conn, sch_id)
+        for item in d["incorrect_disputes"]:
+            incorrect_disputes.append({**item, "scholarship_id": sch_id, "office_version": d["office_version"]})
+        for item in d["unknown_items"]:
+            unknown_items.append({**item, "scholarship_id": sch_id, "office_version": d["office_version"]})
+        for rc in d["requires_review"]:
+            review_cases.append({**rc, "scholarship_id": sch_id})
+
+        c = get_corrections(conn, sch_id)
+        for n in c["notes"]:
+            enriched = {**n, "scholarship_id": sch_id}
+            if n["status"] == "ACTIVE":
+                active_notes.append(enriched)
+            else:
+                withdrawn_notes.append(enriched)
+
+    # Also include any global (NULL scholarship_id) review cases if present
+    null_rc_rows = conn.execute(
+        """
+        SELECT case_id, case_type, root_message_id, affected_message_ids_json, details, resolution_status
+        FROM review_cases WHERE scholarship_id IS NULL ORDER BY case_id ASC
+        """
+    ).fetchall()
+    for r in null_rc_rows:
+        review_cases.append(
+            {
+                "case_id": r["case_id"],
+                "scholarship_id": None,
+                "case_type": r["case_type"],
+                "root_message_id": r["root_message_id"],
+                "affected_message_ids": json.loads(r["affected_message_ids_json"]),
+                "details": r["details"],
+                "resolution_status": r["resolution_status"],
+            }
+        )
+
+    invalid_msgs = get_messages_list(conn, structural_status="REQUIRES_REVIEW")["messages"]
+
+    return {
+        "incorrect_disputes": incorrect_disputes,
+        "unknown_items": unknown_items,
+        "review_cases": review_cases,
+        "invalid_messages": invalid_msgs,
+        "active_notes": active_notes,
+        "withdrawn_notes": withdrawn_notes,
+    }
+
+
+def explain_dispute(conn: sqlite3.Connection, scholarship_id: str, group_key: str) -> dict[str, Any]:
+    """Build factual, DB-backed provenance & explanation for a dispute or unknown group."""
+    offices = _load_active_offices(conn, scholarship_id)
+    if scholarship_id not in offices:
+        raise KeyError(scholarship_id)
+    o = offices[scholarship_id]
+    run_id = _latest_run_id_for_scholarship(conn, scholarship_id)
+    if run_id is None:
+        raise LookupError("NO_ANALYSIS_RUN")
+
+    gr = conn.execute(
+        """
+        SELECT group_id, group_key, scholarship_id, field_name, originating_edit_id,
+               originating_message_id, status_category, effective_value, official_value_snapshot
+        FROM correction_groups
+        WHERE run_id = ? AND scholarship_id = ? AND group_key = ?
+        """,
+        (run_id, scholarship_id, group_key),
+    ).fetchone()
+    if gr is None:
+        raise LookupError("GROUP_NOT_FOUND")
+
+    affected_rows = conn.execute(
+        "SELECT message_id FROM correction_group_members WHERE group_id = ? ORDER BY message_id ASC",
+        (gr["group_id"],),
+    ).fetchall()
+    affected_ids = [r["message_id"] for r in affected_rows]
+
+    # Walk parent->child chain from originating_message_id back to root
+    all_msgs = _load_messages(conn)
+    chain_reversed: list[CanonicalMessage] = []
+    seen: set[str] = set()
+    curr_id: Optional[str] = gr["originating_message_id"]
+    while curr_id is not None and curr_id not in seen and curr_id in all_msgs:
+        seen.add(curr_id)
+        m = all_msgs[curr_id]
+        chain_reversed.append(m)
+        curr_id = m.parent_message_id
+    chain = list(reversed(chain_reversed))
+
+    field_name = gr["field_name"]
+    path_steps: list[dict[str, Any]] = []
+    timeline: list[dict[str, Any]] = []
+
+    for idx, m in enumerate(chain):
+        matching_edits = [e for e in m.edits if e.field_name == field_name]
+        if matching_edits:
+            last_edit = matching_edits[-1]
+            op = last_edit.operation
+            val = last_edit.new_value
+            eid = last_edit.edit_id
+            if idx == 0 and m.parent_message_id is None:
+                event_label = "ROOT_INITIALIZATION"
+                detail = f"Original message {m.message_id} set {field_name} to '{val}' (edit {eid})."
+            elif op == "DELETE":
+                event_label = "EXPLICIT_DELETE"
+                detail = f"Message {m.message_id} explicitly deleted {field_name} (edit {eid}), making the value UNKNOWN."
+            else:
+                event_label = "EXPLICIT_SET"
+                detail = f"Message {m.message_id} set {field_name} to '{val}' (edit {eid})."
+        else:
+            op = "INHERIT"
+            val = None
+            eid = None
+            event_label = "INHERITED"
+            detail = f"Message {m.message_id} omitted {field_name}, inheriting its parent's state."
+
+        path_steps.append(
+            {
+                "message_id": m.message_id,
+                "parent_message_id": m.parent_message_id,
+                "is_root": m.parent_message_id is None,
+                "operation": op,
+                "edit_id": eid,
+                "value": val,
+                "is_origin": m.message_id == gr["originating_message_id"],
+            }
+        )
+        timeline.append({"step_type": event_label, "message_id": m.message_id, "edit_id": eid, "detail": detail})
+
+    downstream_only = [mid for mid in affected_ids if mid != gr["originating_message_id"]]
+    if downstream_only:
+        timeline.append(
+            {
+                "step_type": "DOWNSTREAM_INHERITANCE",
+                "message_id": ", ".join(downstream_only),
+                "edit_id": gr["originating_edit_id"],
+                "detail": f"Downstream message(s) [{', '.join(downstream_only)}] omitted {field_name} and inherited this state without changing it.",
+            }
+        )
+
+    official_val = gr["official_value_snapshot"]
+    effective_val = gr["effective_value"]
+    status = gr["status_category"]
+
+    if status == "INCORRECT":
+        explanation = (
+            f"Classified as INCORRECT because effective {field_name} '{effective_val}' differs from active "
+            f"official record v{o.version} ('{official_val}'). Introduced by message '{gr['originating_message_id']}' "
+            f"(edit {gr['originating_edit_id']})."
+        )
+        timeline.append(
+            {
+                "step_type": "OFFICIAL_COMPARISON",
+                "message_id": gr["originating_message_id"],
+                "edit_id": gr["originating_edit_id"],
+                "detail": f"Compared '{effective_val}' against official v{o.version} value '{official_val}' -> INCORRECT mismatch.",
+            }
+        )
+    else:
+        explanation = (
+            f"Classified as UNKNOWN (NOT INCORRECT) because {field_name} was explicitly deleted or absent at root "
+            f"via message '{gr['originating_message_id']}' (edit {gr['originating_edit_id']}). Official v{o.version} "
+            f"value is '{official_val}', which should be confirmed with students rather than calling the field wrong."
+        )
+        timeline.append(
+            {
+                "step_type": "UNKNOWN_CLASSIFICATION",
+                "message_id": gr["originating_message_id"],
+                "edit_id": gr["originating_edit_id"],
+                "detail": f"Field {field_name} cannot be established as a known value -> UNKNOWN (kept strictly separate from INCORRECT).",
+            }
+        )
+
+    note_row = conn.execute(
+        """
+        SELECT note_id, note_category, status, note_text, created_office_version,
+               withdrawn_office_version, withdrawal_reason, created_at, withdrawn_at
+        FROM correction_notes
+        WHERE group_key = ?
+        ORDER BY note_id DESC LIMIT 1
+        """,
+        (group_key,),
+    ).fetchone()
+    associated_note = (
+        {
+            "note_id": note_row["note_id"],
+            "note_category": note_row["note_category"],
+            "status": note_row["status"],
+            "note_text": note_row["note_text"],
+            "created_office_version": note_row["created_office_version"],
+            "withdrawn_office_version": note_row["withdrawn_office_version"],
+            "withdrawal_reason": note_row["withdrawal_reason"],
+            "created_at": note_row["created_at"],
+            "withdrawn_at": note_row["withdrawn_at"],
+        }
+        if note_row
+        else None
+    )
+    if associated_note:
+        timeline.append(
+            {
+                "step_type": f"NOTE_{associated_note['status']}",
+                "message_id": f"Note #{associated_note['note_id']}",
+                "edit_id": gr["originating_edit_id"],
+                "detail": (
+                    associated_note["withdrawal_reason"]
+                    if associated_note["status"] == "WITHDRAWN" and associated_note["withdrawal_reason"]
+                    else f"Associated {associated_note['note_category']} Note #{associated_note['note_id']} is {associated_note['status']} (created v{associated_note['created_office_version']})."
+                ),
+            }
+        )
+
+    return {
+        "scholarship_id": scholarship_id,
+        "field_name": field_name,
+        "office_version": o.version,
+        "official_value": official_val,
+        "effective_value": effective_val,
+        "status": status,
+        "originating_message_id": gr["originating_message_id"],
+        "originating_edit_id": gr["originating_edit_id"],
+        "parent_child_path": path_steps,
+        "affected_message_ids": affected_ids,
+        "explanation": explanation,
+        "associated_note": associated_note,
+        "timeline": timeline,
+    }
+
+
+def preview_office_update(
+    conn: sqlite3.Connection,
+    scholarship_id: str,
+    new_fee_raw: Any,
+    new_deadline_raw: Any,
+    reason: Optional[str] = None,
+) -> dict[str, Any]:
+    """
+    Strictly READ-ONLY impact simulation of a proposed office record update.
+    Guarantees ZERO writes to SQLite (no office_records, correction_notes, field_states, or audit_logs mutations).
+    Uses the exact same run_full_analysis() logic as apply_office_update().
+    """
+    active_offices = _load_active_offices(conn)
+    if scholarship_id not in active_offices:
+        raise KeyError(scholarship_id)
+
+    prev_office = active_offices[scholarship_id]
+    new_fee = normalize_fee(new_fee_raw) if new_fee_raw is not None else prev_office.official_fee
+    new_deadline = normalize_deadline(new_deadline_raw) if new_deadline_raw is not None else prev_office.official_deadline
+
+    if new_fee == prev_office.official_fee and new_deadline == prev_office.official_deadline:
+        raise ValueError("Proposed office values match the current active record (no changes to preview).")
+
+    prev_run_id = _latest_run_id_for_scholarship(conn, scholarship_id)
+    prev_states: dict[tuple[str, str], str] = {}
+    if prev_run_id is not None:
+        prev_rows = conn.execute(
+            """
+            SELECT fs.message_id, fs.field_name, fs.evaluation_status
+            FROM field_states fs
+            JOIN messages m ON fs.message_id = m.message_id
+            WHERE fs.run_id = ? AND m.scholarship_id = ?
+            """,
+            (prev_run_id, scholarship_id),
+        ).fetchall()
+        prev_states = {(r["message_id"], r["field_name"]): r["evaluation_status"] for r in prev_rows}
+
+    clean_messages = _load_messages(conn)
+    quarantined_ids = _load_quarantined_ids(conn)
+    graph_messages = {mid: m for mid, m in clean_messages.items() if mid not in quarantined_ids}
+
+    proposed_version = prev_office.version + 1
+    proposed_office = CanonicalOffice(
+        scholarship_id=scholarship_id,
+        name=prev_office.name,
+        record_id=prev_office.record_id,
+        version=proposed_version,
+        official_fee=new_fee,
+        official_deadline=new_deadline,
+        change_reason=reason,
+    )
+    sim_offices = dict(active_offices)
+    sim_offices[scholarship_id] = proposed_office
+
+    _valid_order, _invalid_reason, evaluations, groups, _review_cases = run_full_analysis(
+        active_offices=sim_offices,
+        clean_messages=graph_messages,
+        quarantined_ids=quarantined_ids,
+    )
+
+    scoped_groups = [g for g in groups if g.scholarship_id == scholarship_id]
+    new_groups_by_key = {g.group_key: g for g in scoped_groups}
+
+    prev_active_rows = conn.execute(
+        """
+        SELECT n.note_id, n.group_key, n.field_name, n.note_category, n.note_text,
+               n.created_office_version, g.effective_value, g.official_value_snapshot
+        FROM correction_notes n
+        JOIN correction_groups g ON n.group_id = g.group_id
+        WHERE n.status = 'ACTIVE' AND n.scholarship_id = ?
+        ORDER BY n.group_key ASC
+        """,
+        (scholarship_id,),
+    ).fetchall()
+    prev_active_by_key = {r["group_key"]: r for r in prev_active_rows}
+
+    existing_active_notes = [
+        {
+            "note_id": r["note_id"],
+            "group_key": r["group_key"],
+            "field_name": r["field_name"],
+            "note_category": r["note_category"],
+            "effective_value": r["effective_value"],
+            "official_value": r["official_value_snapshot"],
+            "created_office_version": r["created_office_version"],
+        }
+        for r in prev_active_rows
+    ]
+
+    expected_withdraw: list[dict[str, Any]] = []
+    expected_keep: list[dict[str, Any]] = []
+    expected_new_incorrect: list[dict[str, Any]] = []
+    expected_new_unknown: list[dict[str, Any]] = []
+
+    for old_key in sorted(prev_active_by_key.keys()):
+        old_row = prev_active_by_key[old_key]
+        if old_key not in new_groups_by_key:
+            prev_val = prev_office.official_fee if old_row["field_name"] == "fee" else prev_office.official_deadline
+            new_val = proposed_office.official_fee if old_row["field_name"] == "fee" else proposed_office.official_deadline
+            expected_withdraw.append(
+                {
+                    "note_id": old_row["note_id"],
+                    "group_key": old_key,
+                    "field_name": old_row["field_name"],
+                    "effective_value": old_row["effective_value"],
+                    "expected_reason": (
+                        f"Office record updated v{prev_office.version} -> v{proposed_version}: "
+                        f"{old_row['field_name']} changed from '{prev_val}' to '{new_val}'; "
+                        f"effective value '{old_row['effective_value']}' now matches official record."
+                    ),
+                }
+            )
+        else:
+            expected_keep.append(
+                {
+                    "note_id": old_row["note_id"],
+                    "group_key": old_key,
+                    "field_name": old_row["field_name"],
+                    "note_category": old_row["note_category"],
+                    "affected_message_ids": list(new_groups_by_key[old_key].affected_message_ids),
+                }
+            )
+
+    for new_key in sorted(new_groups_by_key.keys()):
+        if new_key not in prev_active_by_key:
+            g = new_groups_by_key[new_key]
+            item = {
+                "group_key": g.group_key,
+                "field_name": g.field_name,
+                "originating_edit_id": g.originating_edit_id,
+                "originating_message_id": g.originating_message_id,
+                "effective_value": g.effective_value,
+                "official_value": g.official_value,
+                "affected_message_ids": list(g.affected_message_ids),
+                "note_category": g.note_category,
+            }
+            if g.status_category == "INCORRECT":
+                expected_new_incorrect.append(item)
+            else:
+                expected_new_unknown.append(item)
+
+    changed_decisions: list[dict[str, Any]] = []
+    for ev in evaluations:
+        if ev.scholarship_id != scholarship_id:
+            continue
+        old_st = prev_states.get((ev.message_id, ev.field_name))
+        if old_st is not None and old_st != ev.evaluation_status:
+            changed_decisions.append(
+                {
+                    "message_id": ev.message_id,
+                    "field_name": ev.field_name,
+                    "previous_status": old_st,
+                    "new_status": ev.evaluation_status,
+                    "effective_value": ev.effective_value,
+                    "official_value": ev.official_value,
+                }
+            )
+    changed_decisions.sort(key=lambda d: (d["message_id"], d["field_name"]))
+
+    return {
+        "read_only_preview": True,
+        "scholarship_id": scholarship_id,
+        "current_office": {
+            "version": prev_office.version,
+            "official_fee": prev_office.official_fee,
+            "official_deadline": prev_office.official_deadline,
+        },
+        "proposed_office": {
+            "version": proposed_version,
+            "official_fee": proposed_office.official_fee,
+            "official_deadline": proposed_office.official_deadline,
+            "reason": reason,
+        },
+        "existing_active_notes": existing_active_notes,
+        "notes_expected_to_withdraw": expected_withdraw,
+        "notes_expected_to_stay_active": expected_keep,
+        "new_incorrect_groups_expected": expected_new_incorrect,
+        "new_unknown_groups_expected": expected_new_unknown,
+        "changed_decisions": changed_decisions,
+        "recalculation_summary": {
+            "notes_withdrawn": len(expected_withdraw),
+            "notes_kept_active": len(expected_keep),
+            "notes_created": len(expected_new_incorrect) + len(expected_new_unknown),
+            "messages_changed_decision": len(changed_decisions),
+        },
+    }
+
+
+def build_evidence_report(conn: sqlite3.Connection, scholarship_id: str) -> dict[str, Any]:
+    """Assemble factual local evidence report from real SQLite records (not legally certified)."""
+    offices = _load_active_offices(conn, scholarship_id)
+    if scholarship_id not in offices:
+        raise KeyError(scholarship_id)
+    o = offices[scholarship_id]
+    msgs = get_messages_list(conn, scholarship_id=scholarship_id)["messages"]
+    valid_count = sum(1 for m in msgs if m["structural_status"] == "VALID")
+    invalid_count = sum(1 for m in msgs if m["structural_status"] != "VALID")
+    disputes = get_disputes(conn, scholarship_id)
+    corrections = get_corrections(conn, scholarship_id)
+    audit = get_audit(conn, scholarship_id)
+
+    return {
+        "project_name": "SCHOLARTRACE",
+        "event": "PVG Tech-Fiesta 2026 — Digital Trust (PS1)",
+        "disclaimer": "Generated locally from SCHOLARTRACE SQLite records for operational review and demonstration. This report is NOT legally certified.",
+        "generated_at": utc_now(),
+        "scholarship_id": scholarship_id,
+        "scholarship_name": o.name or scholarship_id,
+        "active_official_record": {
+            "version": o.version,
+            "official_fee": o.official_fee,
+            "official_deadline": o.official_deadline,
+        },
+        "message_summary": {
+            "total_messages": len(msgs),
+            "valid_messages": valid_count,
+            "invalid_chain_messages": invalid_count,
+        },
+        "invalid_chains": [m for m in msgs if m["structural_status"] != "VALID"],
+        "incorrect_disputes": disputes["incorrect_disputes"],
+        "unknown_clarifications": disputes["unknown_items"],
+        "review_cases": disputes["requires_review"],
+        "active_correction_notes": [n for n in corrections["notes"] if n["status"] == "ACTIVE"],
+        "withdrawn_correction_notes": [n for n in corrections["notes"] if n["status"] == "WITHDRAWN"],
+        "office_update_history": audit["office_versions"],
+        "audit_events": audit["audit_logs"],
     }
