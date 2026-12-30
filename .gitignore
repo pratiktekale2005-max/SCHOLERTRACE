@@ -1,0 +1,28 @@
+# Dependencies & build artifacts
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# Python cache & virtual envs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local runtime SQLite databases (keep local DB untouched on disk; teammates import demo_data/)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite
+data/*.sqlite3
+
+# Environment & OS files
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db

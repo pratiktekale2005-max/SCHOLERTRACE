@@ -1,0 +1,210 @@
+{
+  "_dataset_notice": "SYNTHETIC DEMO DATA — NOT OFFICIAL EVENT DATA. Expected results derived independently from the problem rules for demo_data/synthetic_scholarships.json.",
+  "expected_totals": {
+    "scholarships": 5,
+    "raw_message_rows": 42,
+    "messages_accepted": 40,
+    "messages_rejected": 0,
+    "conflicting_duplicate_review_cases": 1,
+    "valid_messages": 32,
+    "invalid_chain_messages": 8,
+    "incorrect_correction_groups": 9,
+    "unknown_clarification_groups": 2,
+    "total_review_cases": 5,
+    "incorrect_fields": 17,
+    "unknown_fields": 6
+  },
+  "expected_correction_groups": [
+    {
+      "group_key": "DEMO-SCH-01|deadline|S1-E7-DL",
+      "scholarship_id": "DEMO-SCH-01",
+      "field_name": "deadline",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S1-E7-DL",
+      "originating_message_id": "S1-M7",
+      "effective_value": "2026-07-15",
+      "official_value": "2026-06-30",
+      "affected_message_ids": ["S1-M7", "S1-M8"]
+    },
+    {
+      "group_key": "DEMO-SCH-01|fee|S1-E2-FEE",
+      "scholarship_id": "DEMO-SCH-01",
+      "field_name": "fee",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S1-E2-FEE",
+      "originating_message_id": "S1-M2",
+      "effective_value": "6000",
+      "official_value": "5000",
+      "affected_message_ids": ["S1-M2", "S1-M3"]
+    },
+    {
+      "group_key": "DEMO-SCH-01|fee|S1-E6-FEE",
+      "scholarship_id": "DEMO-SCH-01",
+      "field_name": "fee",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S1-E6-FEE",
+      "originating_message_id": "S1-M6",
+      "effective_value": "6500",
+      "official_value": "5000",
+      "affected_message_ids": ["S1-M6"]
+    },
+    {
+      "group_key": "DEMO-SCH-02|fee|S2-E6-FEE",
+      "scholarship_id": "DEMO-SCH-02",
+      "field_name": "fee",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S2-E6-FEE",
+      "originating_message_id": "S2-M6",
+      "effective_value": "15000",
+      "official_value": "12000",
+      "affected_message_ids": ["S2-M6", "S2-M7"]
+    },
+    {
+      "group_key": "DEMO-SCH-03|deadline|S3-E5-DL",
+      "scholarship_id": "DEMO-SCH-03",
+      "field_name": "deadline",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S3-E5-DL",
+      "originating_message_id": "S3-M5",
+      "effective_value": "2026-08-15",
+      "official_value": "2026-08-01",
+      "affected_message_ids": ["S3-M5", "S3-M6"]
+    },
+    {
+      "group_key": "DEMO-SCH-03|fee|S3-E2-FEE",
+      "scholarship_id": "DEMO-SCH-03",
+      "field_name": "fee",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S3-E2-FEE",
+      "originating_message_id": "S3-M2",
+      "effective_value": "500",
+      "official_value": "0",
+      "affected_message_ids": ["S3-M2", "S3-M3"]
+    },
+    {
+      "group_key": "DEMO-SCH-04|fee|S4-E1-FEE",
+      "scholarship_id": "DEMO-SCH-04",
+      "field_name": "fee",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S4-E1-FEE",
+      "originating_message_id": "S4-M1",
+      "effective_value": "3000",
+      "official_value": "2500",
+      "affected_message_ids": ["S4-M1", "S4-M2"]
+    },
+    {
+      "group_key": "DEMO-SCH-05|deadline|S5-E3-DL",
+      "scholarship_id": "DEMO-SCH-05",
+      "field_name": "deadline",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S5-E3-DL",
+      "originating_message_id": "S5-M3",
+      "effective_value": "2026-11-01",
+      "official_value": "2026-10-20",
+      "affected_message_ids": ["S5-M3", "S5-M4"]
+    },
+    {
+      "group_key": "DEMO-SCH-05|fee|S5-E1-FEE",
+      "scholarship_id": "DEMO-SCH-05",
+      "field_name": "fee",
+      "status_category": "INCORRECT",
+      "note_category": "INCORRECT_CORRECTION",
+      "originating_edit_id": "S5-E1-FEE",
+      "originating_message_id": "S5-M1",
+      "effective_value": "2000",
+      "official_value": "1500",
+      "affected_message_ids": ["S5-M1", "S5-M2"]
+    }
+  ],
+  "expected_unknown_groups": [
+    {
+      "group_key": "DEMO-SCH-02|deadline|S2-E4-DL",
+      "scholarship_id": "DEMO-SCH-02",
+      "field_name": "deadline",
+      "status_category": "UNKNOWN",
+      "note_category": "UNKNOWN_CLARIFICATION",
+      "originating_edit_id": "S2-E4-DL",
+      "originating_message_id": "S2-M4",
+      "effective_value": null,
+      "official_value": "2026-07-10",
+      "affected_message_ids": ["S2-M4", "S2-M5", "S2-M6", "S2-M7"]
+    },
+    {
+      "group_key": "DEMO-SCH-02|fee|S2-E1-FEE",
+      "scholarship_id": "DEMO-SCH-02",
+      "field_name": "fee",
+      "status_category": "UNKNOWN",
+      "note_category": "UNKNOWN_CLARIFICATION",
+      "originating_edit_id": "S2-E1-FEE",
+      "originating_message_id": "S2-M1",
+      "effective_value": null,
+      "official_value": "12000",
+      "affected_message_ids": ["S2-M1", "S2-M2"]
+    }
+  ],
+  "expected_review_cases": [
+    {
+      "scholarship_id": "DEMO-SCH-04",
+      "case_type": "CIRCULAR_CHAIN",
+      "root_message_id": "S4-C1",
+      "affected_message_ids": ["S4-C1", "S4-C2", "S4-C3", "S4-C4"]
+    },
+    {
+      "scholarship_id": "DEMO-SCH-04",
+      "case_type": "MISSING_PARENT",
+      "root_message_id": "S4-O1",
+      "affected_message_ids": ["S4-O1", "S4-O2"]
+    },
+    {
+      "scholarship_id": "DEMO-SCH-05",
+      "case_type": "CONFLICTING_DUPLICATE_ID",
+      "root_message_id": "S5-DUP",
+      "affected_message_ids": ["S5-DUP"]
+    },
+    {
+      "scholarship_id": "DEMO-SCH-05",
+      "case_type": "CROSS_SCHOLARSHIP_PARENT",
+      "root_message_id": "S5-X1",
+      "affected_message_ids": ["S5-X1"]
+    },
+    {
+      "scholarship_id": "DEMO-SCH-05",
+      "case_type": "PARENT_QUARANTINED",
+      "root_message_id": "S5-D1",
+      "affected_message_ids": ["S5-D1"]
+    }
+  ],
+  "key_scenario_checks": [
+    { "scenario": "Original message matches office", "message_id": "S1-M0", "fee": "CORRECT", "deadline": "CORRECT" },
+    { "scenario": "Correct forwarding chain (inherited)", "message_id": "S1-M1", "fee": "CORRECT", "deadline": "CORRECT" },
+    { "scenario": "Restoration closes ancestor issue", "message_id": "S1-M4", "fee": "CORRECT", "fee_origin": "S1-E4-FEE" },
+    { "scenario": "Inherited restored value stays correct", "message_id": "S1-M5", "fee": "CORRECT", "fee_origin": "S1-E4-FEE" },
+    { "scenario": "New incorrect edit after restoration", "message_id": "S1-M6", "fee": "INCORRECT", "fee_origin": "S1-E6-FEE" },
+    { "scenario": "Explicit fee DELETE -> UNKNOWN", "message_id": "S2-M1", "fee": "UNKNOWN", "deadline": "CORRECT", "fee_origin": "S2-E1-FEE" },
+    { "scenario": "Restore fee from UNKNOWN -> CORRECT", "message_id": "S2-M3", "fee": "CORRECT", "deadline": "CORRECT", "fee_origin": "S2-E3-FEE" },
+    { "scenario": "Incorrect fee AND unknown deadline independent", "message_id": "S2-M6", "fee": "INCORRECT", "deadline": "UNKNOWN", "fee_origin": "S2-E6-FEE", "deadline_origin": "S2-E4-DL" },
+    { "scenario": "Valid fee = 0 root", "message_id": "S3-M0", "fee": "CORRECT", "deadline": "CORRECT" },
+    { "scenario": "Restored fee = 0", "message_id": "S3-M4", "fee": "CORRECT", "fee_origin": "S3-E4-FEE" },
+    { "scenario": "Missing parent isolated", "message_id": "S4-O1", "structural_status": "REQUIRES_REVIEW" },
+    { "scenario": "Descendant of missing parent isolated", "message_id": "S4-O2", "structural_status": "REQUIRES_REVIEW" },
+    { "scenario": "Cycle member isolated", "message_id": "S4-C2", "structural_status": "REQUIRES_REVIEW" },
+    { "scenario": "Descendant of cycle isolated", "message_id": "S4-C4", "structural_status": "REQUIRES_REVIEW" },
+    { "scenario": "Valid chain alongside invalid chains", "message_id": "S4-M2", "fee": "INCORRECT", "fee_origin": "S4-E1-FEE" },
+    { "scenario": "Child of quarantined duplicate isolated", "message_id": "S5-D1", "structural_status": "REQUIRES_REVIEW" },
+    { "scenario": "Cross-scholarship parent isolated", "message_id": "S5-X1", "structural_status": "REQUIRES_REVIEW" }
+  ],
+  "demo_office_update_scenario": {
+    "description": "Update DEMO-SCH-05 official_fee from 1500 to 2000 (leave deadline 2026-10-20 unchanged).",
+    "expected_withdrawn_group_key": "DEMO-SCH-05|fee|S5-E1-FEE",
+    "expected_kept_active_group_key": "DEMO-SCH-05|deadline|S5-E3-DL",
+    "expected_newly_incorrect_messages": ["S5-M0", "S5-M3", "S5-M4"]
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "_dataset_notice": "SYNTHETIC DEMO DATA — NOT OFFICIAL EVENT DATA. Fictional demonstration dataset created solely to test and showcase SCHOLARTRACE.",
+  "_schema_version": "canonical-json-v1",
+  "office_records": [
+    {
+      "scholarship_id": "DEMO-SCH-01",
+      "name": "Horizon Merit Scholarship [SYNTHETIC]",
+      "official_fee": "5000",
+      "official_deadline": "2026-06-30",
+      "change_reason": "SYNTHETIC DEMO DATA — Initial office record v1"
+    },
+    {
+      "scholarship_id": "DEMO-SCH-02",
+      "name": "Civic Engineering Grant [SYNTHETIC]",
+      "official_fee": "12000",
+      "official_deadline": "2026-07-10",
+      "change_reason": "SYNTHETIC DEMO DATA — Initial office record v1"
+    },
+    {
+      "scholarship_id": "DEMO-SCH-03",
+      "name": "Open Access Fellowship (Zero Fee) [SYNTHETIC]",
+      "official_fee": "0",
+      "official_deadline": "2026-08-01",
+      "change_reason": "SYNTHETIC DEMO DATA — Initial office record v1 (free scholarship)"
+    },
+    {
+      "scholarship_id": "DEMO-SCH-04",
+      "name": "Regional Science Award [SYNTHETIC]",
+      "official_fee": "2500",
+      "official_deadline": "2026-09-15",
+      "change_reason": "SYNTHETIC DEMO DATA — Initial office record v1"
+    },
+    {
+      "scholarship_id": "DEMO-SCH-05",
+      "name": "Community Arts Stipend [SYNTHETIC]",
+      "official_fee": "1500",
+      "official_deadline": "2026-10-20",
+      "change_reason": "SYNTHETIC DEMO DATA — Initial office record v1"
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "S1-M0",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": null,
+      "edits": [
+        { "edit_id": "S1-E0-FEE", "field_name": "fee", "operation": "SET", "value": "5000" },
+        { "edit_id": "S1-E0-DL", "field_name": "deadline", "operation": "SET", "value": "2026-06-30" }
+      ]
+    },
+    {
+      "message_id": "S1-M1",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M0",
+      "edits": []
+    },
+    {
+      "message_id": "S1-M2",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M1",
+      "edits": [
+        { "edit_id": "S1-E2-FEE", "field_name": "fee", "operation": "SET", "value": "6000" }
+      ]
+    },
+    {
+      "message_id": "S1-M3",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M2",
+      "edits": []
+    },
+    {
+      "message_id": "S1-M4",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M3",
+      "edits": [
+        { "edit_id": "S1-E4-FEE", "field_name": "fee", "operation": "SET", "value": "5000" }
+      ]
+    },
+    {
+      "message_id": "S1-M5",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M4",
+      "edits": []
+    },
+    {
+      "message_id": "S1-M6",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M5",
+      "edits": [
+        { "edit_id": "S1-E6-FEE", "field_name": "fee", "operation": "SET", "value": "6500" }
+      ]
+    },
+    {
+      "message_id": "S1-M7",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M1",
+      "edits": [
+        { "edit_id": "S1-E7-DL", "field_name": "deadline", "operation": "SET", "value": "2026-07-15" }
+      ]
+    },
+    {
+      "message_id": "S1-M8",
+      "scholarship_id": "DEMO-SCH-01",
+      "parent_message_id": "S1-M7",
+      "edits": []
+    },
+
+    {
+      "message_id": "S2-M0",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": null,
+      "edits": [
+        { "edit_id": "S2-E0-FEE", "field_name": "fee", "operation": "SET", "value": "12000" },
+        { "edit_id": "S2-E0-DL", "field_name": "deadline", "operation": "SET", "value": "2026-07-10" }
+      ]
+    },
+    {
+      "message_id": "S2-M1",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M0",
+      "edits": [
+        { "edit_id": "S2-E1-FEE", "field_name": "fee", "operation": "DELETE" }
+      ]
+    },
+    {
+      "message_id": "S2-M2",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M1",
+      "edits": []
+    },
+    {
+      "message_id": "S2-M3",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M2",
+      "edits": [
+        { "edit_id": "S2-E3-FEE", "field_name": "fee", "operation": "SET", "value": "12000" }
+      ]
+    },
+    {
+      "message_id": "S2-M4",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M0",
+      "edits": [
+        { "edit_id": "S2-E4-DL", "field_name": "deadline", "operation": "DELETE" }
+      ]
+    },
+    {
+      "message_id": "S2-M5",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M4",
+      "edits": []
+    },
+    {
+      "message_id": "S2-M6",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M5",
+      "edits": [
+        { "edit_id": "S2-E6-FEE", "field_name": "fee", "operation": "SET", "value": "15000" }
+      ]
+    },
+    {
+      "message_id": "S2-M7",
+      "scholarship_id": "DEMO-SCH-02",
+      "parent_message_id": "S2-M6",
+      "edits": []
+    },
+
+    {
+      "message_id": "S3-M0",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": null,
+      "edits": [
+        { "edit_id": "S3-E0-FEE", "field_name": "fee", "operation": "SET", "value": "0" },
+        { "edit_id": "S3-E0-DL", "field_name": "deadline", "operation": "SET", "value": "2026-08-01" }
+      ]
+    },
+    {
+      "message_id": "S3-M1",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": "S3-M0",
+      "edits": []
+    },
+    {
+      "message_id": "S3-M2",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": "S3-M1",
+      "edits": [
+        { "edit_id": "S3-E2-FEE", "field_name": "fee", "operation": "SET", "value": "500" }
+      ]
+    },
+    {
+      "message_id": "S3-M3",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": "S3-M2",
+      "edits": []
+    },
+    {
+      "message_id": "S3-M4",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": "S3-M3",
+      "edits": [
+        { "edit_id": "S3-E4-FEE", "field_name": "fee", "operation": "SET", "value": "0" }
+      ]
+    },
+    {
+      "message_id": "S3-M5",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": "S3-M0",
+      "edits": [
+        { "edit_id": "S3-E5-DL", "field_name": "deadline", "operation": "SET", "value": "2026-08-15" }
+      ]
+    },
+    {
+      "message_id": "S3-M6",
+      "scholarship_id": "DEMO-SCH-03",
+      "parent_message_id": "S3-M5",
+      "edits": []
+    },
+
+    {
+      "message_id": "S4-M0",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": null,
+      "edits": [
+        { "edit_id": "S4-E0-FEE", "field_name": "fee", "operation": "SET", "value": "2500" },
+        { "edit_id": "S4-E0-DL", "field_name": "deadline", "operation": "SET", "value": "2026-09-15" }
+      ]
+    },
+    {
+      "message_id": "S4-M1",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-M0",
+      "edits": [
+        { "edit_id": "S4-E1-FEE", "field_name": "fee", "operation": "SET", "value": "3000" }
+      ]
+    },
+    {
+      "message_id": "S4-M2",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-M1",
+      "edits": []
+    },
+    {
+      "message_id": "S4-O1",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-GHOST-999",
+      "edits": [
+        { "edit_id": "S4-EO1-DL", "field_name": "deadline", "operation": "SET", "value": "2026-10-01" }
+      ]
+    },
+    {
+      "message_id": "S4-O2",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-O1",
+      "edits": []
+    },
+    {
+      "message_id": "S4-C1",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-C3",
+      "edits": []
+    },
+    {
+      "message_id": "S4-C2",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-C1",
+      "edits": [
+        { "edit_id": "S4-EC2-FEE", "field_name": "fee", "operation": "SET", "value": "9999" }
+      ]
+    },
+    {
+      "message_id": "S4-C3",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-C2",
+      "edits": []
+    },
+    {
+      "message_id": "S4-C4",
+      "scholarship_id": "DEMO-SCH-04",
+      "parent_message_id": "S4-C2",
+      "edits": []
+    },
+
+    {
+      "message_id": "S5-M0",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": null,
+      "edits": [
+        { "edit_id": "S5-E0-FEE", "field_name": "fee", "operation": "SET", "value": "1500" },
+        { "edit_id": "S5-E0-DL", "field_name": "deadline", "operation": "SET", "value": "2026-10-20" }
+      ]
+    },
+    {
+      "message_id": "S5-M1",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-M0",
+      "edits": [
+        { "edit_id": "S5-E1-FEE", "field_name": "fee", "operation": "SET", "value": "2000" }
+      ]
+    },
+    {
+      "message_id": "S5-M2",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-M1",
+      "edits": []
+    },
+    {
+      "message_id": "S5-M3",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-M0",
+      "edits": [
+        { "edit_id": "S5-E3-DL", "field_name": "deadline", "operation": "SET", "value": "2026-11-01" }
+      ]
+    },
+    {
+      "message_id": "S5-M4",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-M3",
+      "edits": []
+    },
+    {
+      "message_id": "S5-DUP",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-M0",
+      "edits": [
+        { "edit_id": "S5-EDUP-1", "field_name": "fee", "operation": "SET", "value": "1800" }
+      ]
+    },
+    {
+      "message_id": "S5-DUP",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-M0",
+      "edits": [
+        { "edit_id": "S5-EDUP-2", "field_name": "fee", "operation": "SET", "value": "2200" }
+      ]
+    },
+    {
+      "message_id": "S5-D1",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S5-DUP",
+      "edits": []
+    },
+    {
+      "message_id": "S5-X1",
+      "scholarship_id": "DEMO-SCH-05",
+      "parent_message_id": "S1-M0",
+      "edits": []
+    }
+  ]
+}
